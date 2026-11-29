@@ -91,7 +91,7 @@ Der Shop und die Dokumentation liegen unter <https://www.openandhome.de>.
 ### Typ 2026 (ESP32, 4 MB, **mit Ethernet/ETH**)
 
 - **Board: Olimex ESP32-POE — USB und PoE nie gleichzeitig** (keine galvanische Trennung).
-- **Typ 2025 und Typ 2026 sind verschiedene Boxen** (Gehäuse, Board, Fühler). Anleitungen, Basis-configs und technische Daten nie zwischen den Klassen übernehmen; Anleitungen erzeugt [`tools/docs/anleitung.py`](tools/docs/anleitung.py) mit `--variante standalone|professional` (box-spezifische Inhalte getrennt).
+- **Typ 2025 und Typ 2026 sind verschiedene Boxen** (Gehäuse, Board, Fühler). Anleitungen, Basis-configs und technische Daten nie zwischen den Klassen übernehmen; Anleitungen erzeugt [`tools/docs/anleitung.py`](tools/docs/anleitung.py) mit `--variante standalone|professional` (box-spezifische Inhalte getrennt); `--web` erzeugt die Fassung für die Webseite ohne Passwörter (`… - Webseite.docx`) – **nur diese** wird veröffentlicht, die gedruckte Fassung mit Passwörtern liegt der Box bei.
 - HTU21D (Kombifühler) bleibt in der Basis-config; die Autoerkennung schaltet ihn nur ein, wenn er am I2C-Bus antwortet (0x40).
 - Ethernet per USB: `NetworkImportConfig,3,{"nwpluginID":3,…,"MDC":23,"MDIO":18,"pwr":12,"clock":3}`.
 - Basis: [`configs/espeasy/professional/basis/config.dat`](configs/espeasy/professional/basis/config.dat)
@@ -157,9 +157,9 @@ Mit [`tools/ohwerkstatt/oh_werkstatt.sh`](tools/ohwerkstatt/README.md):
 
 1. **Menü 1 – aufsetzen:** Chip erkennen, flashen (Sicherung vorher optional über Menü b), bei
    Typ 2026 Ethernet per USB, WLAN mit Prüfung (aus `~/.config/openandhome/wlan.txt`, sonst Abfrage), Zugriffsbereich, Basis-config + Regeln,
-   Testname `Sensorbox<n>`, Sensoren erkennen, Dashboard, Werteprüfung, Syslog `192.168.9.4` an (ab `mega-20261119` sendet ESPEasy Syslog selbst, geprüft 24.11.2026 an ESP8266 und ESP32; die frühere Ersatz-Regel `rules2.txt` entfällt). Nur im Test, nie in der Auslieferung.
+   Testname `Sensorbox<n>`, Sensoren erkennen, Dashboard, Werteprüfung, Syslog `192.168.9.4` an (UDP-Port 514).
 2. **Menü 2 – prüfen** (jederzeit, auch ohne USB per IP): Messwerte plausibel, Dashboard vollständig.
-3. **Menü 3 – beenden** nach ~24 h: Abschlussprüfung, Syslog aus (nach Neustart geprüft), alte Testlog-Regel `rules2.txt` gelöscht, falls noch vorhanden (geprüft), Name `Sensorbox1`/Unit 0, Admin-Passwort `configesp` (geprüft),
+3. **Menü 3 – beenden** nach ~24 h: Abschlussprüfung, Syslog aus (nach Neustart geprüft), `rules2.txt` aus älteren Testläufen gelöscht (geprüft), Name `Sensorbox1`/Unit 0, Admin-Passwort `configesp` (geprüft),
    WLAN immer löschen (ohne Nachfrage) und prüfen, ob nach dem Neustart der AP startet und wie ein Handy funktioniert: Captive-Portal führt zur WLAN-Auswahl (`/setup`) und `http://192.168.4.1/openandhome.esp` liefert das Dashboard – automatisch per `nmcli`, wenn der Werkstatt-PC einen WLAN-Adapter hat, sonst mit dem Handy prüfen und bestätigen. Protokoll unter `~/openandhome-testprotokolle/`.
 
 Helfer:

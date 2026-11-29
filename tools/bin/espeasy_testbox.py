@@ -430,14 +430,9 @@ def chip_info(port):
 def lade_hoch(box, pfad, name=None):
     with open(pfad, "rb") as f:
         daten = f.read()
-    grenze = uuid.uuid4().hex
-    body = (f"--{grenze}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name or os.path.basename(pfad)}\"\r\n"
-            "Content-Type: application/octet-stream\r\n\r\n").encode() + daten + f"\r\n--{grenze}--\r\n".encode()
-    req = urllib.request.Request(
-        box.basis + "/upload", data=body, headers={"Content-Type": f"multipart/form-data; boundary={grenze}"})
-    with box.oeffner.open(req, timeout=30) as antwort:
-        if antwort.status != 200:
-            sys.exit(f"FEHLER: Upload {pfad} -> HTTP {antwort.status}")
+    status = box.post_datei("/upload", name or os.path.basename(pfad), daten)
+    if status != 200:
+        sys.exit(f"FEHLER: Upload {pfad} -> HTTP {status}")
 
 
 def aktive_messwerte(box, alle=False):
@@ -724,7 +719,7 @@ def beenden(args):
                 vorzeitig = True
                 print("\033[33mWARNUNG: weniger als 24 h - Test zaehlt nicht als bestanden.\033[0m")
 
-    schritt("Syslog aus")
+    schritt("Syslog aus, alte Testlog-Regel entfernen")
     setze_syslog(box, "aus")
     zeile = (f"OK      keine alte Testlog-Regel ({TESTLOG_DATEI}) auf der Box" if testlog_aus(port, box)
              else f"FEHLER  alte Testlog-Regel ({TESTLOG_DATEI}) noch auf der Box")
