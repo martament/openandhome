@@ -446,12 +446,15 @@ def aktive_messwerte(box, alle=False):
     return werte
 
 
-# --- Alte Testlog-Regel (frueher Syslog-Ersatz im 24h-Test, wird nicht mehr aufgespielt) ---
-TESTLOG_DATEI = "rules2.txt"       # rules1.txt bleibt die Zeitserver-Regel
+# --- Alte Testlog-Regel ---
+# Bis 24.11.2026 lud Menue 1 eine Regel rules2.txt, die per SendToUDP Lebenszeichen schickte, weil
+# Syslog in mega-20260720 nichts sendete. Ab mega-20261119 sendet ESPEasy Syslog selbst (geprueft an
+# ESP8266 und ESP32), die Regel entfaellt. Testende loescht sie weiter bei Boxen, die vorher aufgesetzt wurden.
+TESTLOG_DATEI = "rules2.txt"
 
 
 def testlog_aus(port, box):
-    """Testlog-Regel aus aelteren Testlaeufen stoppen und loeschen; True, wenn die Datei weg ist."""
+    """Alte Testlog-Regel stoppen und loeschen (falls vorhanden); True, wenn keine Datei (mehr) da ist."""
     kommando(port, box, "TimerSet,8,0")
     try:
         box.get(f"/filelist?delete={TESTLOG_DATEI}")
@@ -718,8 +721,8 @@ def beenden(args):
 
     schritt("Syslog aus, alte Testlog-Regel entfernen")
     setze_syslog(box, "aus")
-    zeile = (f"OK      Testlog-Regel ({TESTLOG_DATEI}) geloescht" if testlog_aus(port, box)
-             else f"FEHLER  Testlog-Regel ({TESTLOG_DATEI}) noch auf der Box")
+    zeile = (f"OK      keine alte Testlog-Regel ({TESTLOG_DATEI}) auf der Box" if testlog_aus(port, box)
+             else f"FEHLER  alte Testlog-Regel ({TESTLOG_DATEI}) noch auf der Box")
     ok = ok and zeile.startswith("OK")
     bericht.append(zeile)
     melde(zeile)
