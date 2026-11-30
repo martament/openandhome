@@ -596,6 +596,7 @@ def sicherung(args):
 
 def aufsetzen(args):
     port = args.port
+    wlan_funk(True)     # WLAN des PCs fuer die AP-Pruefung beim Testende
     schritt("1/9 Chip erkennen")
     chip, mac = chip_info(port)
     klasse = KLASSEN[chip]
@@ -748,6 +749,7 @@ def beenden(args):
                   else "WLAN-Daten loeschen wie esp_resetap (nur WLAN-Boxen)?")
     wlan = args.wlan_reset or (not args.ohne_wlan_reset and ja(frage_text, vorgabe))
     if wlan:
+        wlan_funk(True)     # falls seit dem Teststart ausgeschaltet
         schritt("WLAN zuruecksetzen")
         kommando(port, box, "WifiSSID ssid", "WifiKey wpakey", "WifiSSID2 ssid", "WifiKey2 wpakey", "Save")
         schritt("Neustart, AP pruefen")
@@ -776,6 +778,7 @@ def beenden(args):
                            f"Zugriff {ZUGRIFF_VON}-{ZUGRIFF_BIS}, Admin-Passwort {ADMIN_PASSWORT}, WLAN {'zurueckgesetzt' if wlan else 'unveraendert'}\n"
                            f"Ergebnis: {ergebnis}")
         print(f"Protokoll: {protokoll.pfad}")
+    wlan_funk(False)
     print(f"\nErgebnis: {ergebnis}")
 
 
@@ -810,7 +813,8 @@ def ap_pruefen(port, box, name, sekunden=60):
     Liefert (ok, Hinweis, SSID oder None)."""
     treffer = []
     if usb_da(port):
-        zeilen = sende(port, "Reboot", wartezeit=sekunden // 2)
+        # ESP32 mega-20261119: 'AP Mode enabled' erst ~25-30 s nach dem Neustart
+        zeilen = sende(port, "Reboot", wartezeit=sekunden)
         treffer = [z for z in zeilen if re.search(r"AP Mode.*(enabled|ssid)", z, re.I)]
         if treffer and not wlan_adapter():
             return True, f"Boot-Log: {treffer[-1]}", None
@@ -835,15 +839,35 @@ def ap_pruefen(port, box, name, sekunden=60):
 
 
 def wlan_adapter():
-    """Name des ersten WLAN-Adapters am Werkstatt-PC (nmcli) oder None."""
+    """Name des ersten nutzbaren WLAN-Adapters am Werkstatt-PC (nmcli) oder None.
+    Ein Adapter mit ausgeschaltetem Funk ('unavailable') zaehlt nicht."""
     if not shutil.which("nmcli"):
         return None
-    ausgabe = subprocess.run(["nmcli", "-t", "-f", "TYPE,DEVICE", "dev"], capture_output=True, text=True).stdout
+    ausgabe = subprocess.run(["nmcli", "-t", "-f", "TYPE,STATE,DEVICE", "dev"], capture_output=True, text=True,
+                             env={**os.environ, "LC_ALL": "C"}).stdout
     for zeile in ausgabe.splitlines():
-        typ, _, geraet = zeile.partition(":")
-        if typ == "wifi":
+        typ, zustand, geraet = (zeile.split(":", 2) + ["", ""])[:3]
+        if typ == "wifi" and zustand not in ("unavailable", "unmanaged"):
             return geraet
     return None
+
+
+def wlan_funk(an):
+    """Schaltet den WLAN-Funk des Werkstatt-PCs ein (Teststart, fuer die AP-Pruefung beim
+    Testende) bzw. aus (nach dem Testende). Ohne nmcli passiert nichts."""
+    if not shutil.which("nmcli"):
+        return
+    erg = subprocess.run(["nmcli", "radio", "wifi", "on" if an else "off"], capture_output=True, text=True)
+    if erg.returncode != 0:
+        print(f"WARNUNG: WLAN des PCs nicht {'ein' if an else 'aus'}geschaltet "
+              f"({(erg.stderr or erg.stdout).strip()[:80]})")
+        return
+    if an:
+        ende = time.time() + 15      # Adapter braucht nach 'radio on' einige Sekunden
+        while not wlan_adapter() and time.time() < ende:
+            time.sleep(1)
+    print(f"WLAN des Werkstatt-PCs {'an' if an else 'aus'}"
+          + ("" if not an or wlan_adapter() else " (kein Adapter bereit)"))
 
 
 def http_ap(pfad, host=AP_IP, sekunden=10):
@@ -857,6 +881,12 @@ def http_ap(pfad, host=AP_IP, sekunden=10):
         return antwort.status, antwort.getheader("Location", ""), text
     finally:
         verbindung.close()
+
+
+def ist_wlan_auswahl(text):
+    """True, wenn die Seite die WLAN-Auswahl (/setup, 'Wifi Setup wizard') ist."""
+    text = text.lower()
+    return "wifi setup" in text or re.search(r"name=['\"]ssid['\"]", text) is not None
 
 
 def ap_seiten_automatisch(ssid):
@@ -882,12 +912,25 @@ def ap_seiten_automatisch(ssid):
                 zeilen.append(f"OK      AP: Handy-Pruefadresse fuehrt zur WLAN-Auswahl ({ziel})")
             elif status in (301, 302, 303, 307):
                 zeilen.append(f"FEHLER  AP: Umleitung, aber nicht zur WLAN-Auswahl ({ziel})")
+            elif status == 200 and ist_wlan_auswahl(text):
+                zeilen.append("OK      AP: WLAN-Auswahl kommt direkt")
             else:
-                setup = 'name="ssid"' in text.lower() or "wifi setup" in text.lower()
-                zeilen.append(("OK      AP: WLAN-Auswahl kommt direkt" if setup else
-                               f"FEHLER  AP: keine Umleitung zur WLAN-Auswahl (HTTP {status})"))
+                # Upstream-Fehler ESPEasy mega-20261119: captivePortal() leitet nur um, wenn die Box
+                # schon im Netz ist - ohne WLAN-Daten nie. Das Handy bekommt die Hauptseite, mit
+                # Admin-Passwort eine Anmeldemaske (401). Die Anleitung verweist auf /setup.
+                zeilen.append(f"WARNUNG AP: Handy-Pruefadresse fuehrt nicht zur WLAN-Auswahl (HTTP {status}, "
+                              "bekannter Firmware-Fehler - Kunde nutzt /setup laut Anleitung)")
         except OSError as e:
             zeilen.append(f"FEHLER  AP: Captive-Portal-Pruefung ohne Antwort ({e})")
+        # 1b. WLAN-Auswahl direkt, ohne Admin-Passwort (Ausweg aus der Anleitung)
+        try:
+            status, ziel, text = http_ap("/setup")
+            if status == 200 and ist_wlan_auswahl(text):
+                zeilen.append(f"OK      AP: http://{AP_IP}/setup zeigt die WLAN-Auswahl ohne Passwort")
+            else:
+                zeilen.append(f"FEHLER  AP: http://{AP_IP}/setup liefert keine WLAN-Auswahl (HTTP {status} {ziel})")
+        except OSError as e:
+            zeilen.append(f"FEHLER  AP: http://{AP_IP}/setup nicht erreichbar ({e})")
         # 2. Dashboard direkt
         try:
             status, ziel, text = http_ap("/" + DASHBOARD_DATEI)
@@ -907,10 +950,15 @@ def ap_seiten_handy(ssid):
     print(f"\n  Bitte mit dem Handy pruefen: WLAN '{ssid or AUSLIEFERUNG_NAME + '...'}' verbinden "
           f"(Passwort {AP_PASSWORT}).")
     zeilen = []
-    if ja("  Oeffnet sich die WLAN-Auswahl der Box von selbst?"):
+    if ja("  Oeffnet sich die WLAN-Auswahl der Box von selbst?", False):
         zeilen.append("OK      AP: WLAN-Auswahl oeffnet sich am Handy (manuell bestaetigt)")
     else:
-        zeilen.append("FEHLER  AP: WLAN-Auswahl oeffnet sich am Handy nicht (manuell)")
+        # bekannter Firmware-Fehler mega-20261119 (Anmeldemaske statt WLAN-Auswahl)
+        zeilen.append("WARNUNG AP: WLAN-Auswahl oeffnet sich am Handy nicht von selbst (manuell)")
+    if ja(f"  Zeigt http://{AP_IP}/setup am Handy die WLAN-Auswahl (ohne Passwort)?"):
+        zeilen.append(f"OK      AP: http://{AP_IP}/setup zeigt die WLAN-Auswahl (manuell bestaetigt)")
+    else:
+        zeilen.append(f"FEHLER  AP: http://{AP_IP}/setup zeigt keine WLAN-Auswahl (manuell)")
     if ja(f"  Zeigt http://{AP_IP}/{DASHBOARD_DATEI} am Handy die Messwerte?"):
         zeilen.append(f"OK      AP: http://{AP_IP}/{DASHBOARD_DATEI} erreichbar (manuell bestaetigt)")
     else:
