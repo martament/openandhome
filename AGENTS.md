@@ -123,6 +123,9 @@ Der Shop und die Dokumentation liegen unter <https://www.openandhome.de>.
 - „Force /setup in AP-Mode“ an (früher eigener Patch `ApDontForceSetup`, jetzt upstream als
   `ApCaptivePortal`, Bit 14): Handy-Captive-Portal zeigt die WLAN-Auswahl, `http://192.168.4.1/openandhome.esp`
   bleibt direkt erreichbar (Dateien werden vor der Umleitung ausgeliefert).
+  **Upstream-Fehler mega-20261119:** `captivePortal()` leitet nur um, wenn die Box schon im Netz ist – ohne
+  WLAN-Daten nie; das Handy bekommt die Hauptseite bzw. mit Admin-Passwort eine Anmeldemaske (401).
+  `http://192.168.4.1/setup` geht ohne Passwort; die Anleitung verweist darauf, die Werkstatt meldet nur WARNUNG.
 - Display (P036): 180° gedreht, Seitenwechsel „Instant“ ohne Scrollen (Scrollen führte zu Abstürzen).
 - Task System (P026), in beiden Klassen gleich: `uptime` (Minuten), `freeheap` (Bytes), `rssi` (dBm),
   `load` (%), ohne Formeln, 0 Nachkommastellen, alle 300 s. Ältere ESP8266-Boxen senden noch
