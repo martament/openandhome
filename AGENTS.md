@@ -114,7 +114,10 @@ Der Shop und die Dokumentation liegen unter <https://www.openandhome.de>.
   ~13 KB freier RAM); bei AM2320 (I2C 0x5C) `…_collection_H_…` mit `basis_am2320/` – Werkzeuge
   wählen das automatisch. **Nicht** `custom_312` (es fehlen P013/P014/P051). Kein Zabbix/Email.
 - Flash @0x0; Update = dasselbe Image @0x0 (Dateisystem bleibt). Filesystem **SPIFFS** @0x300000.
-- Basis: 1-Wire GPIO 0 (Fuehler1–4), HTU21D, OLED, HC-SR04; MQTT aus.
+- Basis: Fuehler1–4 (DS18B20), HTU21D, OLED, HC-SR04; MQTT aus. **DS18B20 an D5/D6 = GPIO 14 und 12**
+  (`ow_gpios` in `oh_klassen.py`; in der Basis-config stehen die Tasks noch auf GPIO 0, die Autoerkennung
+  setzt GPIO und Adresse). Der HC-SR04 nutzt dieselben Pins (Trigger 14, Echo 12) – sind dort Fühler, schaltet
+  die Autoerkennung ihn aus.
 
 ### Gemeinsame Basis-Werte (beide Klassen)
 

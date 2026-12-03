@@ -169,6 +169,7 @@ def autokonfiguration(box, port, an=(), aus=(), anwenden=False, ow_gpios=None, l
 
     # Soll-Zustand je Task bestimmen
     neu, nicht_erkennbar = {}, []
+    belegt = {gpio for gpio, _ in fuehler}     # GPIOs mit gefundenen DS18B20
     for nr, (html, felder) in formulare.items():
         f, name, p = dict(felder), felder.get("TDN", ""), plugin.get(nr)
         if p in I2C_PLUGINS:
@@ -200,6 +201,11 @@ def autokonfiguration(box, port, an=(), aus=(), anwenden=False, ow_gpios=None, l
         elif p in (PLUGIN_SYSINFO, *PLUGINS_OLED) or p is None:
             neu[nr] = f     # Systeminfo / Display ohne I2C-Treffer-Logik: unveraendert
             continue
+        elif belegt & {f.get(f"taskdevicepin{i}") for i in range(1, 5)}:
+            # Typ 2025: HC-SR04 und DS18B20 teilen sich D5/D6 (GPIO 14/12) - sind dort
+            # Fuehler, kann der Task nicht verbaut sein
+            ausgabe(f"  '{name}' nutzt den 1-Wire-GPIO der gefundenen Fuehler -> aus")
+            aktiv = False
         else:
             nicht_erkennbar.append(name)
             if name not in an and name not in aus:
@@ -275,9 +281,10 @@ def main():
 
     box = Box(args.host or box_ip(args.port), args.passwort)
     ow = args.ow_gpios
-    if ow is None and "ESP32" in json.loads(box.get("/json"))["System"].get("Binary Filename", ""):
+    if ow is None:
         from oh_klassen import KLASSEN
-        ow = KLASSEN["ESP32"]["ow_gpios"]      # Typ 2026: zwei 1-Wire-Busse
+        chip = "ESP32" if "ESP32" in json.loads(box.get("/json"))["System"].get("Binary Filename", "") else "ESP8266"
+        ow = KLASSEN[chip].get("ow_gpios")     # je Klasse zwei 1-Wire-Busse
     autokonfiguration(box, args.port, args.an, args.aus, args.anwenden, ow_gpios=ow)
 
 

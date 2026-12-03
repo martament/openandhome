@@ -60,6 +60,10 @@
         "4MB",
         "0x0"
       ],
+      "ow_gpios": [
+        14,
+        12
+      ],
       "am2320": {
         "firmware": {
           "pfad": "configs/espeasy/standalone/ESP_Easy_mega_20261119_collection_H_ESP8266_4M1M.bin",
