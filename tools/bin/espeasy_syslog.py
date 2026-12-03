@@ -152,6 +152,9 @@ class Box:
             try:
                 with self.oeffner.open(self.basis + pfad, timeout=15) as antwort:
                     return antwort.read().decode("utf-8", "replace")
+            except urllib.error.HTTPError as fehler:
+                if not self._anmeldung_wiederholen(fehler, versuch, versuche, pfad):
+                    raise
             except http.client.BadStatusLine:
                 # ESPEasy liefert .esp-Seiten ohne HTTP-Header (nur Body) -> roh lesen
                 return self._get_roh(pfad)
@@ -178,10 +181,30 @@ class Box:
             text = text.split("\r\n\r\n", 1)[-1]
         return text
 
-    def post(self, pfad, felder):
+    def post(self, pfad, felder, versuche=3):
         daten = urllib.parse.urlencode(felder).encode()
-        with self.oeffner.open(self.basis + pfad, data=daten, timeout=15) as antwort:
-            return antwort.read().decode("utf-8", "replace")
+        for versuch in range(1, versuche + 1):
+            try:
+                with self.oeffner.open(self.basis + pfad, data=daten, timeout=15) as antwort:
+                    return antwort.read().decode("utf-8", "replace")
+            except urllib.error.HTTPError as fehler:
+                if not self._anmeldung_wiederholen(fehler, versuch, versuche, pfad):
+                    raise
+
+    def _anmeldung_wiederholen(self, fehler, versuch, versuche, pfad):
+        """True, wenn eine gescheiterte Digest-Anmeldung (401) wiederholt werden soll.
+
+        ESPEasy merkt sich nur eine Nonce fuer alle Clients: fragt waehrenddessen ein zweiter
+        Client (Browser, zweites Skript) die Box ab, wird die Challenge ungueltig. urllib gibt
+        nach 5 Versuchen auf und laesst seinen Zaehler stehen - dann scheitert jede weitere
+        Anfrage sofort. Zaehler zuruecksetzen, kurz warten, neu versuchen."""
+        if fehler.code != 401 or not self.passwort or versuch == versuche:
+            return False
+        if self.digest:
+            self.digest.reset_retry_count()
+        print(f"  {pfad}: Anmeldung abgelehnt (anderer Zugriff auf die Box?), neuer Versuch {versuch + 1}/{versuche} ...")
+        time.sleep(3 * versuch)
+        return True
 
 
 def lies_formular(html):

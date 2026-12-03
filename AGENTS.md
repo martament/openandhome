@@ -117,7 +117,9 @@ Der Shop und die Dokumentation liegen unter <https://www.openandhome.de>.
 - Basis: Fuehler1–4 (DS18B20), HTU21D, OLED, HC-SR04; MQTT aus. **DS18B20 an D5/D6 = GPIO 14 und 12**
   (`ow_gpios` in `oh_klassen.py`; in der Basis-config stehen die Tasks noch auf GPIO 0, die Autoerkennung
   setzt GPIO und Adresse). Der HC-SR04 nutzt dieselben Pins (Trigger 14, Echo 12) – sind dort Fühler, schaltet
-  die Autoerkennung ihn aus.
+  die Autoerkennung ihn aus. **Wassersensor** an D8 = GPIO 15 (Task 9 „Wassersensor“, Wert `State`, Switch,
+  aus, ohne Pull-up/Invertierung, 120 s – wie Typ 2026); GPIO 15 hat auf dem Board einen Pull-down und muss beim
+  Start LOW sein. Alte Wasser-Boxen hatten ihn an D1 (GPIO 5) ohne I2C.
 
 ### Gemeinsame Basis-Werte (beide Klassen)
 

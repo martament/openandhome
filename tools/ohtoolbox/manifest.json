@@ -43,7 +43,7 @@
       },
       "basis_config": {
         "pfad": "configs/espeasy/standalone/basis/config.dat",
-        "sha256": "8eb3b0da832ba48b8fb1f2af507fddc58a3e4399d6a53147ba45b311f5e86564"
+        "sha256": "90a05da6183bf18af4a729c5f4aee9d4c673dc200535a0f77c16ba36b8ab58ef"
       },
       "regeln": {
         "pfad": "configs/espeasy/standalone/basis/rules1.txt",
@@ -71,7 +71,7 @@
         },
         "basis_config": {
           "pfad": "configs/espeasy/standalone/basis_am2320/config.dat",
-          "sha256": "0bedd7df1911e6b6213956fec987f99ec88170003698a8b4a2ba078d3da74451"
+          "sha256": "ea59669dcb251fda49ed27e4f02ea74ff7a3eddc214c0bdab25712542e497861"
         },
         "regeln": {
           "pfad": "configs/espeasy/standalone/basis_am2320/rules1.txt",
