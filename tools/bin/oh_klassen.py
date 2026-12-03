@@ -28,6 +28,8 @@ KLASSEN = {
         "update": ["--flash_size", "4MB", "0x0"],
         "basis": "configs/espeasy/standalone/basis/config.dat",
         "wlan": True,
+        # DS18B20 an D5/D6 (WeMos D1 mini); dieselben Pins nutzt der HC-SR04 (Trigger 14, Echo 12)
+        "ow_gpios": [14, 12],
         # climate_B hat kein AM2320-Plugin (P051) -> bei erkanntem AM2320 collection_H
         "am2320": {
             "image": "configs/espeasy/standalone/ESP_Easy_mega_*_collection_H_ESP8266_4M1M.bin",
