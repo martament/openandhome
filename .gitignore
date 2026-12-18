@@ -6,3 +6,6 @@ build/ESPEasy/ESPEasy/
 tools/ohtoolbox/cache/
 tools/ohtoolbox/dist/
 plans/
+# Gedruckte Anleitungen enthalten das Werks-Passwort - nur lokal, im Repo nur die Webseiten-Fassung
+docs/2026 openandhome - Bedienungsanleitung - Typ 2025.docx
+docs/2026 openandhome - Bedienungsanleitung - Typ 2026.docx
