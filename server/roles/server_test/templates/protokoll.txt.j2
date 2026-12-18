@@ -15,8 +15,8 @@ Paketversionen
 --------------
 {{ server_test_pakete.stdout | default('?') }}
 
-Pruefungen (Plan plans/server-ansible.md, Abschnitt 5)
-------------------------------------------------------
+Pruefungen
+----------
 {% for e in server_test_ergebnisse %}
 {{ '%-4s' | format(e.nr) }} {{ 'OK     ' if e.ok else ('--     ' if e.ok is none else ('FEHLER ' if e.pflicht else 'HINWEIS')) }} {{ '(Pflicht) ' if e.pflicht else '' }}{{ e.titel }}
      {{ e.info }}

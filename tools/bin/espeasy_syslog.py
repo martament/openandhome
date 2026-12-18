@@ -28,7 +28,7 @@ import uuid
 from html.parser import HTMLParser
 
 # Admin-Zugang der Weboberflaeche ab Werk (Festlegung 20.11.2026: wie der AP-Schluessel).
-# Die Bedienungsanleitung weist an, es bei der Inbetriebnahme zu aendern (plans/ce-konformitaet.md 4.1).
+# Die Bedienungsanleitung weist an, es bei der Inbetriebnahme zu aendern.
 ADMIN_BENUTZER, ADMIN_PASSWORT = "admin", "configesp"
 TEST_SYSLOG_IP = "192.168.9.4"
 LEVEL_INFO = "2"

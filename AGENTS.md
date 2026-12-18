@@ -3,8 +3,8 @@
 Leitfaden für KI-Agents und Entwickler. Dieses Dokument beschreibt, wie das Projekt
 aufgebaut ist, welche Regeln gelten und wo die relevanten Dateien liegen.
 
-Aktueller Plan zur Ablösung des Eigenbuilds:
-[`plans/espeasy-fertig-images.md`](plans/espeasy-fertig-images.md)
+Interne Planungsdokumente liegen lokal in `plans/` (eigenes privates Repo, hier per
+`.gitignore` ausgeschlossen – nichts daraus in dieses öffentliche Repo übernehmen).
 
 ## 1. Was ist das Projekt?
 
@@ -73,7 +73,7 @@ Der Shop und die Dokumentation liegen unter <https://www.openandhome.de>.
 |---|---|
 | [`build/ESPEasy/myfiles/Custom.hESPEasy`](build/ESPEasy/myfiles/Custom.hESPEasy) | **Maßgebliche** Compile-/Default-Optionen des alten Eigenbuilds |
 | [`build/ESPEasy/myfiles/*.patch`](build/ESPEasy/myfiles/) | 7 Patches (AP-Mode als Daily-Driver, ApDontForceSetup, SettingsStruct) |
-| [`build/Tasmota/`](build/Tasmota/) | Alte Tasmota-Builds und Releases — Umstellung siehe [`plans/tasmota-fertig-images.md`](plans/tasmota-fertig-images.md) |
+| [`build/Tasmota/`](build/Tasmota/) | Alte Tasmota-Builds und Releases |
 | [`configs/espeasy/professional/`](configs/espeasy/professional/) | **Typ 2026 (ESP32)**: collection_A (factory + App-Update), `readme_image.txt`, Partition-CSV, `basis/` (config.dat, rules1.txt) |
 | [`configs/espeasy/standalone/`](configs/espeasy/standalone/) | **Typ 2025 (ESP8266 4M1M)**: climate_B (Standard) und collection_H (AM2320), `readme_image.txt`, `basis/` und `basis_am2320/` (config.dat, rules1.txt) |
 | [`tools/bin/oh_klassen.py`](tools/bin/oh_klassen.py) | **Eine Quelle** für Images, Basis-configs, Regeln und Hardware je Klasse; erzeugt das Manifest |
@@ -84,7 +84,7 @@ Der Shop und die Dokumentation liegen unter <https://www.openandhome.de>.
 | [`tools/docs/`](tools/docs/) | Anleitungs-Generator `anleitung.py` und Word-Vorlage |
 | [`docs/`](docs/) | Bedienungsanleitungen 2026 (Word), je eine für Typ 2025 und Typ 2026 |
 | [`.github/workflows/ohtoolbox.yml`](.github/workflows/ohtoolbox.yml) | CI: Manifest prüfen, auf `master` Release `ohtoolbox-…` mit Release-Notes |
-| [`plans/`](plans/) | Planungs-/Konzeptdokumente |
+| `plans/` | Interne Planungsdokumente (privates Repo, nicht veröffentlicht) |
 
 ## 4. Geräteklassen und Flash-Layouts
 
@@ -143,7 +143,7 @@ Der Shop und die Dokumentation liegen unter <https://www.openandhome.de>.
 - Admin-Passwort: ab Werk Benutzer `admin`, Passwort `configesp` (wie der AP-Schlüssel; `ADMIN_PASSWORT` in
   [`espeasy_syslog.py`](tools/bin/espeasy_syslog.py)). Setzen `Password,configesp` + `Save` (nur seriell) bzw. Werkstatt
   über `/config`. ESPEasy prüft per HTTP-Digest; ohne Passwort lesbar bleiben `/json`, `/metrics`, `/setup` und
-  `.esp`-Dateien. Die Anleitung weist an, das Passwort bei der Inbetriebnahme zu ändern (siehe [`plans/ce-konformitaet.md`](plans/ce-konformitaet.md)).
+  `.esp`-Dateien. Die Anleitung weist an, das Passwort bei der Inbetriebnahme zu ändern.
 - Weitere: `Name`, `Unit`, `NTPHost`, `I2CScanner`, `OWScan,<gpio>`, `TaskEnable/TaskDisable,<n>`,
   `TaskClear,<n>` (nur seriell erlaubt), `logentry,%sysbuild_filename%` (Image-Name).
 - Port mit DTR/RTS **an** öffnen (sonst Reset bei ESP32); ESP32-Ausgabe enthält ANSI-Farbcodes.

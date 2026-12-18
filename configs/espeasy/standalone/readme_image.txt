@@ -16,5 +16,5 @@ Flashen:
   - Filesystem SPIFFS @0x300000, Groesse 0x100000
   - config.dat/Dashboard per Web-Upload (Werkstatt-Tool bzw. OH-Flasher)
 
-Test (24h, Syslog 192.168.9.4) und Freigabe: siehe plans/espeasy-fertig-images.md, Abschnitt 6.
+Test (24h, Syslog 192.168.9.4) und Freigabe: siehe AGENTS.md, Abschnitt 6.
 Getestet am: 2026-11-23 (24h-Test bestanden)

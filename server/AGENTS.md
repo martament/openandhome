@@ -1,7 +1,7 @@
 # AGENTS.md — server/
 
 Ansible für den openandhome-Server (Raspberry Pi 4 B, Raspberry Pi OS Lite arm64, apt).
-Maßgeblich ist [`../plans/server-ansible.md`](../plans/server-ansible.md); Projektregeln in
+Interner Plan: `../plans/server-ansible.md` (lokal, nicht veröffentlicht); Projektregeln in
 [`../AGENTS.md`](../AGENTS.md). Doku/Kommentare Deutsch, Bezeichner Englisch.
 
 ## Regeln

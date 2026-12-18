@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sensorboxen im Netzwerk finden und an einen openandhome-Server senden lassen.
 
-Plan: plans/server-ansible.md, Abschnitt 6 (Betriebsart a). Nutzt nur die
+Betriebsart a (Boxen senden direkt an den Server). Nutzt nur die
 Python-Standardbibliothek (auch im portablen Python der ohtoolbox).
 
 Je Box (per HTTP, wie ein Browser - es werden nur die noetigen Felder geaendert):

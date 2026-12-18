@@ -144,7 +144,7 @@ def schreibe_readme(ziel, klasse, release, asset, dateien):
     zeilen += ["", "Flashen:"] + [f"  - {z}" for z in klasse["flash"]]
     zeilen += [
         "",
-        "Test (24h, Syslog 192.168.9.4) und Freigabe: siehe plans/espeasy-fertig-images.md, Abschnitt 6.",
+        "Test (24h, Syslog 192.168.9.4) und Freigabe: siehe AGENTS.md, Abschnitt 6.",
         "Getestet am: (offen)",
         "",
     ]

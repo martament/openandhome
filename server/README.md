@@ -2,7 +2,7 @@
 
 Richtet einen openandhome-Server auf einem **Raspberry Pi 4 Model B** ein. Er empfängt
 Messwerte (MQTT) und Logs (Syslog) der Sensorboxen und zeigt sie in Grafana an.
-Ein Server je Kunde. Plan und Entscheidungen: [`../plans/server-ansible.md`](../plans/server-ansible.md).
+Ein Server je Kunde.
 
 **Stand:** Phase 1 (Image + SD-Karte), Phase 2 (Installation, `site.yml`) und Phase 3
 (Funktionstest, `test.yml`) sind umgesetzt. Offen: `oh_config` (`openandhome.txt`, T8).

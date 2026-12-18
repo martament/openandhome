@@ -1,7 +1,7 @@
 #!/bin/bash
 # Openandhome Werkstatt-Tool (nur Linux, nur intern - nicht an Kunden ausliefern).
 # Kundenfunktionen (WLAN setzen, Reset Wifi, AP-Mode ...) bleiben in
-# tools/ohtoolbox (Toolbox + OH-Flasher). Ablauf siehe plans/espeasy-fertig-images.md, Abschnitt 6.
+# tools/ohtoolbox (Toolbox + OH-Flasher). Ablauf siehe AGENTS.md, Abschnitt 6.
 
 # --- KONFIGURATION ---
 BAUD=115200
