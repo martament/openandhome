@@ -34,7 +34,7 @@ TITEL = {
     "professional": "Bedienungsanleitung Sensorbox Typ 2026",
     "standalone": "Bedienungsanleitung Sensorbox Typ 2025",
 }
-STAND = "Stand: 20.11.2026"
+STAND = "Stand: 18.12.2026"
 DATUM_ISO = "2026-11-20T12:00:00Z"
 # Admin-Zugang ab Werk (gleich dem Schluessel des Sensorbox-WLANs), siehe tools/bin/espeasy_syslog.py
 ADMIN_BENUTZER, ADMIN_PASSWORT = "admin", "configesp"
@@ -48,7 +48,7 @@ ANSCHRIFT = "Kirchstraße 6, 97511 Lülsfeld, Deutschland"
 TYPDATEN = {
     "professional": dict(typ="Sensorbox Typ 2026", kennung="150x80", url="https://openandhome.de/ce/typ-2026",
                          funk="WLAN IEEE 802.11 b/g/n (nur als Ausweichverbindung und zur Einrichtung), "
-                              "Frequenzband 2400–2483,5 MHz, maximale Sendeleistung 19,5 dBm (EIRP). "
+                              "Frequenzband 2400–2483,5 MHz, maximale Sendeleistung 20 dBm (EIRP). "
                               "Bluetooth ist vorhanden, wird aber nicht verwendet."),
     "standalone": dict(typ="Sensorbox Typ 2025", kennung="79x59", url="https://openandhome.de/ce/typ-2025",
                        funk="WLAN IEEE 802.11 b/g/n, Frequenzband 2400–2483,5 MHz, maximale Sendeleistung 20 dBm."),
@@ -370,7 +370,7 @@ def inhalt_professional():
         ("Gehäuse", "Kunststoffgehäuse 155 × 90 × 62 mm (L × B × H), grau/klar, feuchtigkeitsbeständig und staubdicht"),
         ("Messumformer", "Olimex ESP32-POE (Funkmodul ESP32-WROOM-32E) mit Ethernet (10/100 Mbit/s), "
                          "nicht galvanisch getrennt"),
-        ("Funk", "WLAN 2400–2483,5 MHz, max. 19,5 dBm (nur Ausweichverbindung/Einrichtung)"),
+        ("Funk", "WLAN 2400–2483,5 MHz, max. 20 dBm (nur Ausweichverbindung/Einrichtung)"),
         ("Stromversorgung", "Power over Ethernet nach IEEE 802.3af über das Netzwerkkabel"),
         ("Netzwerk", "Ethernet, IP-Adresse per DHCP"),
         ("Software", SOFTWARE),
