@@ -46,11 +46,11 @@ WEB_ZIELE = {k: v.replace(".docx", " - Webseite.docx") for k, v in ZIELE.items()
 ANSCHRIFT = "Kirchstraße 6, 97511 Lülsfeld, Deutschland"
 # Typangaben fuer Konformitaet (siehe CE-Unterlagen, Dokument 03)
 TYPDATEN = {
-    "professional": dict(typ="Sensorbox Typ 2026", kennung="150x80 V1.9", url="https://openandhome.de/ce/typ-2026",
+    "professional": dict(typ="Sensorbox Typ 2026", kennung="150x80", url="https://openandhome.de/ce/typ-2026",
                          funk="WLAN IEEE 802.11 b/g/n (nur als Ausweichverbindung und zur Einrichtung), "
                               "Frequenzband 2400–2483,5 MHz, maximale Sendeleistung 19,5 dBm (EIRP). "
                               "Bluetooth ist vorhanden, wird aber nicht verwendet."),
-    "standalone": dict(typ="Sensorbox Typ 2025", kennung="79x59 V1.9", url="https://openandhome.de/ce/typ-2025",
+    "standalone": dict(typ="Sensorbox Typ 2025", kennung="79x59", url="https://openandhome.de/ce/typ-2025",
                        funk="WLAN IEEE 802.11 b/g/n, Frequenzband 2400–2483,5 MHz, maximale Sendeleistung 20 dBm."),
 }
 FIRMA = "Ament & Heinrichs OpenandHome GbR"
@@ -295,7 +295,7 @@ def schluss(t):
 def inhalt_professional():
     t = []
     einleitung(t, [fett("Sensorbox Typ 2026"),
-                   " (Kennung 150x80 V1.9, alle Ausführungen) – Netzwerkanschluss mit Stromversorgung über das Netzwerkkabel (PoE), "
+                   " (Kennung 150x80, alle Ausführungen) – Netzwerkanschluss mit Stromversorgung über das Netzwerkkabel (PoE), "
                    "je nach Ausstattung mit Temperaturfühlern, Kombifühler für Temperatur und Luftfeuchtigkeit, "
                    "Wassersensor und Display."])
 
@@ -377,7 +377,7 @@ def inhalt_professional():
         ("Temperaturfühler (je nach Ausstattung bis zu 4)", DS18B20_DATEN),
         ("Kombifühler (je nach Ausstattung)", HTU21D_DATEN),
         ("Wassersensor (je nach Ausstattung)", WASSER_DATEN),
-        ("Display (je nach Ausstattung)", "OLED-Display: Messwerte, IP-Adresse und Gerätename"),
+        ("Display (je nach Ausstattung)", "OLED-Display: aktuelle Messwerte, abwechselnd IP-Adresse und Name der Sensorbox"),
         ("Kabeldurchführungen", "Gummitüllen M16/M25 aus EPDM, grau"),
     ]))
     sicherheit(t, [
@@ -413,7 +413,7 @@ def inhalt_professional():
 def inhalt_standalone():
     t = []
     einleitung(t, [fett("Sensorbox Typ 2025"),
-                   " (Kennung 79x59 V1.9, alle Ausführungen) – Sensorbox mit WLAN und Stromversorgung über USB, je nach Ausstattung mit "
+                   " (Kennung 79x59, alle Ausführungen) – Sensorbox mit WLAN und Stromversorgung über USB, je nach Ausstattung mit "
                    "Temperaturfühlern, Kombifühler für Temperatur und Luftfeuchtigkeit, Wassersensor, Abstandssensor "
                    "und Display."])
 
@@ -424,6 +424,8 @@ def inhalt_standalone():
                     "in unserer Werkstatt automatisch erkannt."))
     t.append(absatz("Die Stromversorgung erfolgt über ein USB-Kabel. Ein Netzteil ist nicht im Lieferumfang "
                     "enthalten; Sie benötigen ein USB-Netzteil mit 5 Volt DC und mindestens 500 mA."))
+    t.append(absatz("Ein Display (je nach Ausstattung) zeigt die aktuellen Messwerte sowie abwechselnd die "
+                    "Netzwerkadresse (IP-Adresse) und den Namen der Sensorbox."))
     t.append(absatz("Die Sensorbox wird in Ihr WLAN eingebunden. Alternativ öffnet sie ein eigenes WLAN, über das "
                     "Sie die Werte direkt mit dem Smartphone abrufen (geringe Reichweite). Über eine eingebaute "
                     "Webseite (Dashboard) sehen Sie die Werte im Browser. Ab Werk sendet die Sensorbox keine Daten "
@@ -510,10 +512,10 @@ def inhalt_standalone():
         ("Stromversorgung", "USB, 5 V DC, mindestens 500 mA (Netzteil nicht im Lieferumfang)"),
         ("Software", SOFTWARE),
         ("Temperaturfühler (je nach Ausstattung bis zu 4)", DS18B20_DATEN),
-        ("Kombifühler (je nach Ausstattung)", [*HTU21D_DATEN, "alternativ AM2320 (Temperatur und Luftfeuchtigkeit)"]),
+        ("Kombifühler (je nach Ausstattung)", [*HTU21D_DATEN, "alternativ AM2320: Luftfeuchtigkeit 0–99,9 % rF, Genauigkeit ±3 % rF; Temperatur −40 °C bis +80 °C, Genauigkeit ±0,5 °C (Herstellerangaben)"]),
         ("Wassersensor (je nach Ausstattung)", WASSER_DATEN),
         ("Abstandssensor (je nach Ausstattung)", "Ultraschall HC-SR04, z. B. für Füllstandsmessung"),
-        ("Display (je nach Ausstattung)", "OLED-Display mit den aktuellen Messwerten"),
+        ("Display (je nach Ausstattung)", "OLED-Display: aktuelle Messwerte, abwechselnd IP-Adresse und Name der Sensorbox"),
         ("Kabeldurchführung", "Gummitülle M16 aus EPDM, grau"),
     ], breite_links=3900))
     sicherheit(t, ["Betreiben Sie die Sensorbox nur mit der vorgesehenen Schutzkleinspannung 5 V DC über USB.",
