@@ -38,7 +38,8 @@ import uuid
 import serial
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from espeasy_autoconfig import PLUGIN_DS18B20, PLUGIN_SYSINFO, PLUGINS_OLED, autokonfiguration, oeffne  # noqa: E402
+from espeasy_autoconfig import (PLUGIN_DS18B20, PLUGIN_SYSINFO, PLUGINS_OLED, autokonfiguration,  # noqa: E402
+                                frage_verbaut, oeffne)
 from espeasy_configcheck import lese_settings  # noqa: E402
 from espeasy_syslog import ADMIN_PASSWORT, Box, FormParser, lies_formular, setze_syslog  # noqa: E402
 from oh_klassen import DASHBOARD_DATEIEN, KLASSEN, manifest_schreiben  # noqa: E402
@@ -666,8 +667,7 @@ def aufsetzen(args):
     schritt("6/9 Sensoren erkennen")
     ow = klasse.get("ow_gpios")
     nicht_erkennbar = autokonfiguration(box, port, ow_gpios=ow)
-    an = [n for n in nicht_erkennbar if ja(f"Ist '{n}' verbaut?", False)]
-    aus = [n for n in nicht_erkennbar if n not in an]
+    an, aus = frage_verbaut(nicht_erkennbar)   # z. B. Wasser- und Kontaktsensor, Standard n
     autokonfiguration(box, port, an, aus, anwenden=True, ow_gpios=ow)
     if "zabbix_controller" in klasse:
         server = args.zabbix or (frage("Zabbix-Server (Sonderanfertigung, leer = kein Zabbix)") or None)

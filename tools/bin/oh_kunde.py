@@ -18,7 +18,7 @@ import urllib.request
 
 import serial.tools.list_ports
 
-from espeasy_autoconfig import autokonfiguration, i2c_scan
+from espeasy_autoconfig import autokonfiguration, bezeichnung, i2c_scan
 from espeasy_testbox import (dashboard_hochladen, http_bereit, lade_hoch, sende, setze_passwort, setze_zugriff,
                              usb_ip, warte_ip, wlan_verbinden)
 
@@ -183,7 +183,7 @@ def sensoren_einrichten(port, k, ressourcen):
     box = http_bereit(port, warte_ip(port))
     print("Erkenne angeschlossene Sensoren ...")
     nicht_erkennbar = autokonfiguration(box, port, ow_gpios=k.get("ow_gpios"), leise=True)
-    an = [n for n in nicht_erkennbar if ja(f"Ist '{n}' an Ihrem Sensor angeschlossen?")]
+    an = [n for n in nicht_erkennbar if ja(f"Ist {bezeichnung(n)} an Ihrem Sensor angeschlossen?")]
     aus = [n for n in nicht_erkennbar if n not in an]
     autokonfiguration(box, port, an, aus, anwenden=True, ow_gpios=k.get("ow_gpios"), leise=True)
     dashboard_hochladen(box, ablage=os.path.dirname(ressourcen), ressourcen=ressourcen)

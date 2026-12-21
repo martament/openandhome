@@ -140,16 +140,8 @@ autoconfig() {
     echo "Scannt I2C (Display, HTU21D, AM2320, BMx280) und 1-Wire (DS18B20) per USB."
     find_port || { weiter; return; }
     ask_box_ip || { echo "Keine IP angegeben."; weiter; return; }
-    python3 "$BIN/espeasy_autoconfig.py" --port "$PORT" --host "$BOX_IP" || { weiter; return; }
-
-    echo -e "\nNicht erkennbare Sensoren (z. B. HCSR04, Wassersensor) bleiben unverändert."
-    read -p "Davon einschalten (Tasknamen, Leerzeichen getrennt, leer = keine): " -a an
-    read -p "Davon ausschalten (Tasknamen, leer = keine): " -a aus
-    read -p "Änderungen jetzt schreiben? (j/n): " ok
-    if [[ "$ok" =~ ^[jJyY]$ ]]; then
-        python3 "$BIN/espeasy_autoconfig.py" --port "$PORT" --host "$BOX_IP" \
-            ${an:+--an "${an[@]}"} ${aus:+--aus "${aus[@]}"} --anwenden
-    fi
+    # Nicht erkennbare Sensoren (Wasser- und Kontaktsensor, HC-SR04) werden einzeln abgefragt, Standard n
+    python3 "$BIN/espeasy_autoconfig.py" --port "$PORT" --host "$BOX_IP" --fragen
     weiter
 }
 

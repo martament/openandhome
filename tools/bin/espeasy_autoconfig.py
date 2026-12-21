@@ -14,6 +14,7 @@ Ohne --anwenden wird nur angezeigt, was sich aendern wuerde.
 Beispiele:
   tools/bin/espeasy_autoconfig.py
   tools/bin/espeasy_autoconfig.py --aus HCSR04 --anwenden
+  tools/bin/espeasy_autoconfig.py --fragen     # Wassersensor, HCSR04 ... einzeln abfragen (Standard n)
 """
 
 import argparse
@@ -41,6 +42,11 @@ I2C_PLUGINS = {
 PLUGINS_OLED = {36, 23}
 EINHEITEN = {"temperatur": "C", "luftfeuchtigkeit": "%", "distance": "cm", "druck": "hPa"}
 OLED_ZEILEN = 12
+# Verstaendliche Namen fuer nicht erkennbare Tasks in den Abfragen (Taskname -> Bezeichnung)
+BEZEICHNUNG = {
+    "Wassersensor": "Wasser- und Kontaktsensor (WLS-06)",
+    "HCSR04": "Abstandssensor (HC-SR04)",
+}
 P036_SCROLL_SOFORT = "32"   # OLED Framed 'Scroll': 1 Very Slow ... 32 Instant
 P036_ZEIT_HHMM = "1"   # OLED Framed 'Header Time format': 0 HH:MM:SS, 1 HH:MM (24h)
 
@@ -135,6 +141,21 @@ def dallas_option(html, adresse):
         if ziel and ziel in hexnorm(text):
             return wert
     return None
+
+
+def bezeichnung(task):
+    """Name fuer Abfragen: 'Wasser- und Kontaktsensor (WLS-06), Task Wassersensor'."""
+    return f"{BEZEICHNUNG[task]}, Task {task}" if task in BEZEICHNUNG else f"'{task}'"
+
+
+def frage_verbaut(nicht_erkennbar, text="Ist {} verbaut?"):
+    """Fragt je nicht erkennbarem Task j/n (Standard n) und liefert (an, aus)."""
+    an = []
+    for task in nicht_erkennbar:
+        antwort = input(f"{text.format(bezeichnung(task))} (j/n) [n]: ").strip().lower()
+        if antwort.startswith(("j", "y")):
+            an.append(task)
+    return an, [t for t in nicht_erkennbar if t not in an]
 
 
 def autokonfiguration(box, port, an=(), aus=(), anwenden=False, ow_gpios=None, leise=False):
@@ -276,6 +297,8 @@ def main():
     parser.add_argument("--an", nargs="*", default=[], metavar="TASKNAME", help="nicht erkennbare Tasks einschalten")
     parser.add_argument("--aus", nargs="*", default=[], metavar="TASKNAME", help="nicht erkennbare Tasks ausschalten")
     parser.add_argument("--anwenden", action="store_true", help="Aenderungen wirklich schreiben")
+    parser.add_argument("--fragen", action="store_true",
+                        help="nicht erkennbare Tasks einzeln abfragen (Standard n) und nach Rueckfrage schreiben")
     parser.add_argument("--ow-gpios", nargs="*", type=int, help="1-Wire-Busse (Standard: je Box-Klasse)")
     args = parser.parse_args()
 
@@ -285,7 +308,13 @@ def main():
         from oh_klassen import KLASSEN
         chip = "ESP32" if "ESP32" in json.loads(box.get("/json"))["System"].get("Binary Filename", "") else "ESP8266"
         ow = KLASSEN[chip].get("ow_gpios")     # je Klasse zwei 1-Wire-Busse
-    autokonfiguration(box, args.port, args.an, args.aus, args.anwenden, ow_gpios=ow)
+    if not args.fragen:
+        autokonfiguration(box, args.port, args.an, args.aus, args.anwenden, ow_gpios=ow)
+        return
+    nicht_erkennbar = autokonfiguration(box, args.port, ow_gpios=ow)
+    an, aus = frage_verbaut(nicht_erkennbar)
+    if input("Aenderungen jetzt schreiben? (j/n) [j]: ").strip().lower() in ("", "j", "y"):
+        autokonfiguration(box, args.port, an, aus, anwenden=True, ow_gpios=ow)
 
 
 if __name__ == "__main__":
