@@ -148,10 +148,14 @@ def bezeichnung(task):
     return f"{BEZEICHNUNG[task]}, Task {task}" if task in BEZEICHNUNG else f"'{task}'"
 
 
-def frage_verbaut(nicht_erkennbar, text="Ist {} verbaut?"):
-    """Fragt je nicht erkennbarem Task j/n (Standard n) und liefert (an, aus)."""
+def frage_verbaut(nicht_erkennbar, text="Ist {} verbaut?", automatisch=False):
+    """Fragt je nicht erkennbarem Task j/n (Standard n) und liefert (an, aus).
+    automatisch=True: nicht fragen, alle aus (Vorgabe n)."""
     an = []
     for task in nicht_erkennbar:
+        if automatisch:
+            print(f"{text.format(bezeichnung(task))} n  [automatisch]")
+            continue
         antwort = input(f"{text.format(bezeichnung(task))} (j/n) [n]: ").strip().lower()
         if antwort.startswith(("j", "y")):
             an.append(task)

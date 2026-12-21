@@ -87,8 +87,16 @@ testbox() {
     weiter
 }
 
+test_automatisch() {
+    echo -e "\n\e[36m--- Box aufsetzen und 24h-Test starten (ohne Rückfragen) ---\e[0m"
+    echo "Flashen -> WLAN aus wlan.txt -> Basis-config.dat -> Testname mit freier Unit ->"
+    echo "Sensoren erkennen (nicht erkennbare aus) -> Dashboard -> Werte prüfen -> Syslog an ($SYSLOG_TEST_IP)"
+    echo "Kein Zabbix; bei Prüffehlern Abbruch. Abweichungen: Menü 1a."
+    testbox aufsetzen --ohne-fragen --syslog-ip "$SYSLOG_TEST_IP"
+}
+
 test_starten() {
-    echo -e "\n\e[36m--- Box aufsetzen und 24h-Test starten ---\e[0m"
+    echo -e "\n\e[36m--- Box aufsetzen und 24h-Test starten (mit Rückfragen) ---\e[0m"
     echo "Flashen -> WLAN -> Basis-config.dat -> Testname/Zugriff ->"
     echo "Sensoren erkennen -> Dashboard -> Werte prüfen -> Syslog an ($SYSLOG_TEST_IP)"
     read -p "Mit Flashen (Box hat kein aktuelles Image)? (j/n) [j]: " flashen
@@ -191,7 +199,8 @@ while true; do
     echo -e "USB: ${PORT:-\e[90m(noch nicht gesucht)\e[0m}   Box-IP: ${BOX_IP:-\e[90m(keine)\e[0m}"
     echo "------------------------------------"
     echo -e "\e[1;33mTest\e[0m"
-    echo "1) Box aufsetzen und 24h-Test starten"
+    echo "1) Box aufsetzen und 24h-Test starten (ohne Rückfragen)"
+    echo "1a) Box aufsetzen mit Rückfragen (Flashen, WLAN, config, Unit, Sensoren, Zabbix)"
     echo "2) Test prüfen (Werte + Dashboard)"
     echo "3) Test beenden (Syslog aus, Sensorbox1, WLAN-Reset)"
     echo "------------------------------------"
@@ -214,7 +223,8 @@ while true; do
 
     read -p "Ihre Wahl: " choice || exit 0
     case $choice in
-        1) test_starten ;;
+        1) test_automatisch ;;
+        1a|1A) test_starten ;;
         2) testbox pruefen ;;
         3) test_beenden ;;
         4) autoconfig ;;

@@ -75,9 +75,35 @@ ICONS = {"temperatur": "temperature.png", "luftfeuchtigkeit": "humidity.png", "d
 
 
 # --- Ein-/Ausgabe ---
+# Ohne Rueckfragen (Werkstatt-Menue 1): jede Frage nimmt die Vorgabe wie bei Enter
+OHNE_FRAGEN = [False]
+
+
 def frage(text, standard=""):
+    if OHNE_FRAGEN[0]:
+        print(f"{text}: {standard or '(leer)'}  [automatisch]")
+        return standard
     antwort = input(f"{text}{f' [{standard}]' if standard else ''}: ").strip()
     return antwort or standard
+
+
+def ohne_fragen_abbruch(grund):
+    """Ohne Rueckfragen gibt es keine sinnvolle Vorgabe: mit Hinweis auf Menue 1a abbrechen."""
+    if OHNE_FRAGEN[0]:
+        sys.exit(f"\033[31mAbbruch: {grund}\033[0m Mit Rueckfragen weiter: Werkstatt-Menue 1a.")
+
+
+def freie_unit(max_alter_tage=7):
+    """Kleinste Unit ab 1, die keinem laufenden Test gehoert (Protokoll ohne 'Ende:', juenger als max_alter_tage)."""
+    belegt, grenze = set(), time.time() - max_alter_tage * 86400
+    for pfad in glob.glob(os.path.join(PROTOKOLLE, "Sensorbox*_*.txt")):
+        m = re.match(r"Sensorbox(\d+)_", os.path.basename(pfad))
+        if m and os.path.getmtime(pfad) > grenze and "\nEnde:" not in open(pfad, encoding="utf-8").read():
+            belegt.add(int(m.group(1)))
+    unit = 1
+    while unit in belegt:
+        unit += 1
+    return str(unit)
 
 
 def ja(text, standard=True):
@@ -192,6 +218,7 @@ def wlan_verbinden(port, ssid, key):
             print(f"  {i:2}) {name:<32} {dbm} dBm  Kanal {kanal}")
         if any(n[0] == ssid for n in netze):
             print(f"  ('{ssid}' ist sichtbar - vermutlich falsches Passwort)")
+        ohne_fragen_abbruch(f"WLAN '{ssid}' nicht erreichbar.")
         wahl = frage("Nummer oder SSID (Enter = gleiche SSID, q = Abbruch)", "")
         if wahl.lower() == "q":
             sys.exit("Abgebrochen: kein WLAN.")
@@ -220,6 +247,7 @@ def erreichbar(port, ip):
             elif e.code == 401:
                 print("Die Box lehnt das Admin-Passwort ab (wurde es geaendert?). "
                       "Ohne Eingabe: abbrechen; zuruecksetzen geht per Toolbox Menue 7.")
+                ohne_fragen_abbruch("Admin-Passwort abgelehnt.")
                 eingabe = getpass.getpass("Admin-Passwort der Weboberflaeche (Benutzer admin, unsichtbar): ")
                 if not eingabe:
                     return None
@@ -278,6 +306,7 @@ def http_bereit(port, ip, neustarts=3):
         for z in sende(port, "Settings", wartezeit=2):
             if re.match(r"(IP Address|WifiSSID)\s*:", z):
                 print(f"  {z}")
+    ohne_fragen_abbruch("Weboberflaeche nicht erreichbar.")
     anders = frage("Andere IP eingeben (leer = abbrechen)")
     if anders:
         return http_bereit(port, anders, neustarts=0)
@@ -597,6 +626,7 @@ def sicherung(args):
 
 def aufsetzen(args):
     port = args.port
+    OHNE_FRAGEN[0] = args.ohne_fragen
     wlan_funk(True)     # WLAN des PCs fuer die AP-Pruefung beim Testende
     schritt("1/9 Chip erkennen")
     chip, mac = chip_info(port)
@@ -626,6 +656,7 @@ def aufsetzen(args):
                 ssid, key = ([z.rstrip("\r\n") for z in f.readlines()[:2]] + ["", ""])[:2]
             print(f"WLAN aus {datei}: {ssid}")
         else:
+            ohne_fragen_abbruch(f"WLAN-Datei {WLAN_DATEI} fehlt.")
             ssid = frage("WLAN-SSID")
             key = getpass.getpass("WPA-Key (unsichtbar): ")
         ip = wlan_verbinden(port, ssid, key)
@@ -657,7 +688,7 @@ def aufsetzen(args):
     ip = box.basis.removeprefix("http://")
 
     schritt("5/9 Testname, Unit und Web-Zugriff")
-    unit = frage("Unit-Nummer (eindeutig je Testbox)", "1")
+    unit = frage("Unit-Nummer (eindeutig je Testbox)", freie_unit() if args.ohne_fragen else "1")
     name = frage("Name im Test", f"Sensorbox{unit}")
     setze_name(port, box, name, unit)
     setze_zugriff(box)
@@ -667,7 +698,7 @@ def aufsetzen(args):
     schritt("6/9 Sensoren erkennen")
     ow = klasse.get("ow_gpios")
     nicht_erkennbar = autokonfiguration(box, port, ow_gpios=ow)
-    an, aus = frage_verbaut(nicht_erkennbar)   # z. B. Wasser- und Kontaktsensor, Standard n
+    an, aus = frage_verbaut(nicht_erkennbar, automatisch=args.ohne_fragen)   # z. B. Wasser-/Kontaktsensor, Standard n
     autokonfiguration(box, port, an, aus, anwenden=True, ow_gpios=ow)
     if "zabbix_controller" in klasse:
         server = args.zabbix or (frage("Zabbix-Server (Sonderanfertigung, leer = kein Zabbix)") or None)
@@ -986,6 +1017,8 @@ def main():
     parser.add_argument("--port", default="/dev/ttyUSB0")
     parser.add_argument("--host", help="IP der Box (Standard: per USB gelesen)")
     parser.add_argument("--ohne-flash", action="store_true", help="aufsetzen ohne Sicherung/Flashen")
+    parser.add_argument("--ohne-fragen", action="store_true",
+                        help="aufsetzen ohne Rueckfragen: Vorgaben wie bei Enter, freie Unit, nicht erkennbare Sensoren aus")
     parser.add_argument("--zabbix", metavar="SERVER", help="aufsetzen (Typ 2026): Zabbix-Controller mit diesem Server einschalten")
     parser.add_argument("--am2320", action="store_true",
                         help="aufsetzen: AM2320-Variante erzwingen; kundenpaket: AM2320-Teil des Manifests erzeugen")

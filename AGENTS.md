@@ -163,7 +163,7 @@ benennen unter Devices um und erneuern dann mit Toolbox **s** Dashboard und Disp
 
 Mit [`tools/ohwerkstatt/oh_werkstatt.sh`](tools/ohwerkstatt/README.md):
 
-1. **Menü 1 – aufsetzen:** Chip erkennen, flashen (Sicherung vorher optional über Menü b), bei
+1. **Menü 1 – aufsetzen** (ohne Rückfragen; **1a** mit Rückfragen, z. B. für Wasser-/Kontaktsensor oder Zabbix): Chip erkennen, flashen (Sicherung vorher optional über Menü b), bei
    Typ 2026 Ethernet per USB, WLAN mit Prüfung (aus `~/.config/openandhome/wlan.txt`, sonst Abfrage), Zugriffsbereich, Basis-config + Regeln,
    Testname `Sensorbox<n>`, Sensoren erkennen, Dashboard, Werteprüfung, Syslog `192.168.9.4` an (UDP-Port 514).
 2. **Menü 2 – prüfen** (jederzeit, auch ohne USB per IP): Messwerte plausibel, Dashboard vollständig.
